@@ -1,0 +1,763 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>GIẢI CỨU Your Mom</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            background: linear-gradient(to bottom, #1a2980, #26d0ce);
+            font-family: 'Comic Sans MS', cursive, sans-serif;
+            overflow: hidden;
+            padding: 20px;
+        }
+        
+        #game-container {
+            position: relative;
+            width: 360px;
+            height: 640px;
+            overflow: hidden;
+            box-shadow: 0 0 25px rgba(0, 0, 0, 0.5);
+            border-radius: 15px;
+            border: 5px solid #2c3e50;
+        }
+        
+        #game-canvas {
+            background: linear-gradient(to bottom, #64b3f4, #c2e59c);
+            display: block;
+        }
+        
+        #start-screen, #game-over {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            background: rgba(0, 0, 0, 0.85);
+            color: white;
+            text-align: center;
+            z-index: 10;
+            padding: 20px;
+            transition: all 0.5s ease;
+        }
+        
+        #game-over {
+            display: none;
+        }
+        
+        h1 {
+            color: #FFD700;
+            text-shadow: 3px 3px 0 #000;
+            margin-bottom: 15px;
+            font-size: 42px;
+            animation: pulse 2s infinite;
+        }
+        
+        @keyframes pulse {
+            0% { transform: scale(1); }
+            50% { transform: scale(1.05); }
+            100% { transform: scale(1); }
+        }
+        
+        button {
+            background: linear-gradient(to bottom, #4CAF50, #2E7D32);
+            color: white;
+            border: none;
+            padding: 15px 30px;
+            font-size: 20px;
+            border-radius: 50px;
+            cursor: pointer;
+            margin-top: 25px;
+            font-family: 'Comic Sans MS', cursive, sans-serif;
+            box-shadow: 0 5px 0 #388E3C;
+            transition: all 0.2s;
+            text-shadow: 1px 1px 1px rgba(0,0,0,0.5);
+        }
+        
+        button:hover {
+            background: linear-gradient(to bottom, #66BB6A, #4CAF50);
+            transform: translateY(-3px);
+            box-shadow: 0 8px 0 #388E3C;
+        }
+        
+        button:active {
+            transform: translateY(3px);
+            box-shadow: 0 2px 0 #388E3C;
+        }
+        
+        .score {
+            position: absolute;
+            top: 20px;
+            left: 20px;
+            font-size: 46px;
+            color: white;
+            text-shadow: 2px 2px 0 #000;
+            z-index: 10;
+            font-weight: bold;
+        }
+        
+        .penguin-name {
+            font-size: 28px;
+            margin: 15px 0;
+            color: #FF69B4;
+            text-shadow: 2px 2px 0 #000;
+            background: rgba(0, 0, 0, 0.5);
+            padding: 10px 20px;
+            border-radius: 20px;
+        }
+        
+        .instructions {
+            margin-top: 15px;
+            color: #FFF;
+            font-size: 18px;
+            max-width: 300px;
+            line-height: 1.5;
+            background: rgba(0, 0, 0, 0.5);
+            padding: 10px;
+            border-radius: 10px;
+        }
+        
+        .high-score {
+            margin-top: 15px;
+            font-size: 20px;
+            color: #FFD700;
+            text-shadow: 1px 1px 0 #000;
+        }
+        
+        .snowflake {
+            position: absolute;
+            color: white;
+            font-size: 20px;
+            opacity: 0.8;
+            z-index: 2;
+            user-select: none;
+        }
+        
+        .credit {
+            position: absolute;
+            bottom: 10px;
+            left: 10px;
+            color: white;
+            font-size: 12px;
+            opacity: 0.7;
+            z-index: 10;
+        }
+        
+        .author {
+            position: absolute;
+            bottom: 30px;
+            left: 0;
+            width: 100%;
+            text-align: center;
+            color: white;
+            font-size: 14px;
+            opacity: 0.8;
+            z-index: 10;
+        }
+        
+        .story {
+            margin: 15px 0;
+            color: #FFF;
+            font-size: 16px;
+            max-width: 320px;
+            line-height: 1.4;
+            background: rgba(0, 0, 0, 0.5);
+            padding: 15px;
+            border-radius: 10px;
+        }
+        
+        .fail-message {
+            font-size: 24px;
+            color: #FF6B6B;
+            margin-top: 15px;
+            text-shadow: 2px 2px 0 #000;
+            background: rgba(0, 0, 0, 0.5);
+            padding: 10px 20px;
+            border-radius: 10px;
+            animation: shake 0.5s ease infinite;
+        }
+        
+        @keyframes shake {
+            0% { transform: translateX(0); }
+            25% { transform: translateX(-5px); }
+            50% { transform: translateX(0); }
+            75% { transform: translateX(5px); }
+            100% { transform: translateX(0); }
+        }
+        
+        .music-note {
+            position: absolute;
+            top: 20px;
+            right: 20px;
+            font-size: 24px;
+            color: white;
+            animation: bounce 2s infinite;
+        }
+        
+        @keyframes bounce {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-10px); }
+        }
+        
+        .music-control {
+            position: absolute;
+            bottom: 20px;
+            right: 20px;
+            background: rgba(0, 0, 0, 0.5);
+            color: white;
+            border: none;
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            cursor: pointer;
+            font-size: 20px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            z-index: 20;
+        }
+    </style>
+</head>
+<body>
+    <div id="game-container">
+        <canvas id="game-canvas" width="360" height="640"></canvas>
+        <div class="score">0</div>
+        <div class="music-note">♪</div>
+        
+        <div id="start-screen">
+            <h1>GIẢI CỨU Your Mom</h1>
+            <div class="penguin-name">Your Mom💩</div>
+            <div class="story">Vì Your Mom quá béo nên không thể vượt qua các cây cột, hãy giúp Son điều khiển Your Mom vượt qua chướng ngại vật!</div>
+            <p class="instructions">Nhấn SPACE hoặc CLICK để bay lên</p>
+            <p class="instructions">Tránh các ống nước và đừng để Your Mom rơi xuống!</p>
+            <button id="start-button">Bắt đầu</button>
+            <div class="high-score">Điểm cao: <span id="high-score">0</span></div>
+        </div>
+        
+        <div id="game-over">
+            <h1>Game Over!</h1>
+            <div class="penguin-name">Your Mom💩 đã thua</div>
+            <div class="fail-message" id="fail-message">Your mom béo nhulon</div>
+            <p class="instructions">Điểm: <span id="final-score">0</span></p>
+            <button id="restart-button">Chơi lại</button>
+            <div class="high-score">Điểm cao: <span id="high-score-end">0</span></div>
+        </div>
+        
+        <button id="music-control" class="music-control">🔊</button>
+        
+        <div class="author">Game được làm bởi Phát</div>
+        <div class="credit">GIẢI CỨU Your Mom 💩 Edition</div>
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            const canvas = document.getElementById('game-canvas');
+            const ctx = canvas.getContext('2d');
+            const scoreDisplay = document.querySelector('.score');
+            const startScreen = document.getElementById('start-screen');
+            const gameOverScreen = document.getElementById('game-over');
+            const finalScore = document.getElementById('final-score');
+            const highScoreElement = document.getElementById('high-score');
+            const highScoreEndElement = document.getElementById('high-score-end');
+            const startButton = document.getElementById('start-button');
+            const restartButton = document.getElementById('restart-button');
+            const failMessage = document.getElementById('fail-message');
+            const musicControl = document.getElementById('music-control');
+            const musicNote = document.querySelector('.music-note');
+            
+            // Tạo âm thanh nền
+            let audioContext;
+            let backgroundMusic;
+            let musicPlaying = false;
+            
+            function createBackgroundMusic() {
+                try {
+                    audioContext = new (window.AudioContext || window.webkitAudioContext)();
+                    
+                    // Tạo oscillator cho giai điệu chính
+                    const oscillator = audioContext.createOscillator();
+                    oscillator.type = 'sine';
+                    
+                    // Tạo các nốt nhạc cho giai điệu vui tươi
+                    const notes = [
+                        261.63, 293.66, 329.63, 349.23, 392.00, 440.00, 493.88, 523.25
+                    ];
+                    
+                    let currentNote = 0;
+                    
+                    // Tạo hiệu ứng âm thanh
+                    const filter = audioContext.createBiquadFilter();
+                    filter.type = 'lowpass';
+                    filter.frequency.setValueAtTime(1000, audioContext.currentTime);
+                    
+                    // Tạo gain node để điều chỉnh âm lượng
+                    const gainNode = audioContext.createGain();
+                    gainNode.gain.setValueAtTime(0.1, audioContext.currentTime);
+                    
+                    // Kết nối các node
+                    oscillator.connect(gainNode);
+                    gainNode.connect(filter);
+                    filter.connect(audioContext.destination);
+                    
+                    // Thay đổi nốt nhạc định kỳ
+                    setInterval(() => {
+                        oscillator.frequency.setValueAtTime(notes[currentNote], audioContext.currentTime);
+                        currentNote = (currentNote + 1) % notes.length;
+                    }, 500);
+                    
+                    // Bắt đầu phát nhạc
+                    oscillator.start();
+                    
+                    backgroundMusic = { oscillator, gainNode, filter };
+                    musicPlaying = true;
+                    musicNote.style.display = 'block';
+                    musicControl.textContent = '🔊';
+                } catch (e) {
+                    console.error('Lỗi khi tạo âm thanh:', e);
+                    musicNote.style.display = 'none';
+                }
+            }
+            
+            function stopBackgroundMusic() {
+                if (backgroundMusic) {
+                    backgroundMusic.oscillator.stop();
+                    musicPlaying = false;
+                    musicNote.style.display = 'none';
+                    musicControl.textContent = '🔇';
+                }
+            }
+            
+            function toggleMusic() {
+                if (musicPlaying) {
+                    stopBackgroundMusic();
+                } else {
+                    createBackgroundMusic();
+                }
+            }
+            
+            // Danh sách thông báo khi thua
+            const failMessages = [
+                "Your mom béo nhulon",
+                "memaybeo",
+                "memaybeohontrabong"
+            ];
+            
+            // Biến trạng thái game
+            let gameStarted = false;
+            let gameOver = false;
+            let score = 0;
+            let highScore = localStorage.getItem('flappyPenguinHighScore') || 0;
+            let frames = 0;
+            let animationId = null;
+            
+            // Hiển thị điểm cao
+            highScoreElement.textContent = highScore;
+            highScoreEndElement.textContent = highScore;
+            
+            // Tốc độ game
+            const speed = 3;
+            
+            // Kích thước chim cánh cụt
+            const penguinSize = 40;
+            
+            // Vị trí và vận tốc chim cánh cụt
+            let penguin = {
+                x: 50,
+                y: canvas.height / 2 - penguinSize / 2,
+                width: penguinSize,
+                height: penguinSize,
+                gravity: 0.5,
+                velocity: 0,
+                jump: -9,
+                rotation: 0,
+                frame: 0
+            };
+            
+            // Mảng các ống nước
+            let pipes = [];
+            
+            // Tạo ống nước
+            function createPipe() {
+                let gap = 180; // Khoảng cách giữa ống trên và dưới
+                let pipeWidth = 70;
+                let pipeX = canvas.width;
+                let pipeTopHeight = Math.floor(Math.random() * (canvas.height - gap - 120)) + 40;
+                
+                pipes.push({
+                    x: pipeX,
+                    y: 0,
+                    width: pipeWidth,
+                    height: pipeTopHeight,
+                    passed: false
+                });
+                
+                pipes.push({
+                    x: pipeX,
+                    y: pipeTopHeight + gap,
+                    width: pipeWidth,
+                    height: canvas.height - pipeTopHeight - gap,
+                    passed: false
+                });
+            }
+            
+            // Vẽ chim cánh cụt
+            function drawPenguin() {
+                ctx.save();
+                ctx.translate(penguin.x + penguinSize/2, penguin.y + penguinSize/2);
+                ctx.rotate(penguin.rotation);
+                
+                // Cơ thể
+                ctx.fillStyle = 'black';
+                ctx.beginPath();
+                ctx.ellipse(0, 0, penguinSize/2, penguinSize/2, 0, 0, Math.PI * 2);
+                ctx.fill();
+                
+                // Bụng trắng
+                ctx.fillStyle = 'white';
+                ctx.beginPath();
+                ctx.ellipse(0, 8, penguinSize/3, penguinSize/3, 0, 0, Math.PI * 2);
+                ctx.fill();
+                
+                // Mắt
+                ctx.fillStyle = 'white';
+                ctx.beginPath();
+                ctx.arc(-10, -5, 5, 0, Math.PI * 2);
+                ctx.fill();
+                
+                ctx.fillStyle = 'black';
+                ctx.beginPath();
+                ctx.arc(-8, -5, 2, 0, Math.PI * 2);
+                ctx.fill();
+                
+                // Mỏ
+                ctx.fillStyle = 'orange';
+                ctx.beginPath();
+                ctx.moveTo(5, 2);
+                ctx.lineTo(15, 2);
+                ctx.lineTo(5, 8);
+                ctx.closePath();
+                ctx.fill();
+                
+                // Chân
+                ctx.fillStyle = 'orange';
+                ctx.fillRect(-12, 15, 5, 8);
+                ctx.fillRect(5, 15, 5, 8);
+                
+                // Cánh (có hoạt ảnh)
+                ctx.fillStyle = 'black';
+                ctx.save();
+                ctx.rotate(Math.sin(penguin.frame * 0.3) * 0.5);
+                ctx.fillRect(-20, 0, 15, 5);
+                ctx.restore();
+                
+                ctx.restore();
+                
+                // Vẽ tên "Your Mom💩" dưới chim cánh cụt
+                ctx.font = '14px Comic Sans MS';
+                ctx.fillStyle = '#FF69B4';
+                ctx.fillText('Your Mom💩', penguin.x - 15, penguin.y + penguinSize + 20);
+            }
+            
+            // Vẽ ống nước
+            function drawPipes() {
+                for (let i = 0; i < pipes.length; i++) {
+                    let pipe = pipes[i];
+                    
+                    // Màu ống nước
+                    ctx.fillStyle = '#4CAF50';
+                    if (i % 2 === 0) {
+                        ctx.fillStyle = '#2E7D32'; // Ống trên màu đậm hơn
+                    }
+                    
+                    // Vẽ ống nước
+                    ctx.fillRect(pipe.x, pipe.y, pipe.width, pipe.height);
+                    
+                    // Vẽ viền ống nước
+                    ctx.strokeStyle = '#1B5E20';
+                    ctx.lineWidth = 3;
+                    ctx.strokeRect(pipe.x, pipe.y, pipe.width, pipe.height);
+                    
+                    // Vẽ miệng ống
+                    ctx.fillStyle = '#1B5E20';
+                    if (i % 2 === 0) {
+                        // Ống trên
+                        ctx.fillRect(pipe.x - 7, pipe.y + pipe.height - 25, pipe.width + 14, 25);
+                    } else {
+                        // Ống dưới
+                        ctx.fillRect(pipe.x - 7, pipe.y, pipe.width + 14, 25);
+                    }
+                }
+            }
+            
+            // Vẽ nền với hiệu ứng
+            function drawBackground() {
+                // Bầu trời
+                const gradient = ctx.createLinearGradient(0, 0, 0, canvas.height);
+                gradient.addColorStop(0, '#64b3f4');
+                gradient.addColorStop(1, '#c2e59c');
+                ctx.fillStyle = gradient;
+                ctx.fillRect(0, 0, canvas.width, canvas.height);
+                
+                // Mây
+                ctx.fillStyle = 'rgba(255, 255, 255, 0.8)';
+                for (let i = 0; i < 3; i++) {
+                    const x = (frames * 0.5 + i * 200) % (canvas.width + 200) - 100;
+                    const y = 60 + i * 40;
+                    drawCloud(x, y);
+                }
+                
+                // Mặt đất
+                ctx.fillStyle = '#8B4513';
+                ctx.fillRect(0, canvas.height - 40, canvas.width, 40);
+                
+                // Cỏ
+                ctx.fillStyle = '#4CAF50';
+                for (let i = 0; i < canvas.width; i += 15) {
+                    ctx.fillRect(i, canvas.height - 40, 10, -15 - Math.sin(frames * 0.1 + i * 0.1) * 5);
+                }
+            }
+            
+            // Vẽ mây
+            function drawCloud(x, y) {
+                ctx.beginPath();
+                ctx.arc(x, y, 20, 0, Math.PI * 2);
+                ctx.arc(x + 15, y - 10, 15, 0, Math.PI * 2);
+                ctx.arc(x + 30, y, 25, 0, Math.PI * 2);
+                ctx.fill();
+            }
+            
+            // Cập nhật vị trí các đối tượng
+            function update() {
+                if (!gameStarted || gameOver) return;
+                
+                frames++;
+                penguin.frame++;
+                
+                // Tạo ống nước mới mỗi 120 frame
+                if (frames % 120 === 0) {
+                    createPipe();
+                }
+                
+                // Cập nhật vị trí chim cánh cụt
+                penguin.velocity += penguin.gravity;
+                penguin.y += penguin.velocity;
+                
+                // Xoay chim cánh cụt dựa trên vận tốc
+                penguin.rotation = penguin.velocity * 0.05;
+                if (penguin.rotation > 0.5) penguin.rotation = 0.5;
+                if (penguin.rotation < -0.5) penguin.rotation = -0.5;
+                
+                // Giới hạn chim không bay ra khỏi màn hình
+                if (penguin.y <= 0) {
+                    penguin.y = 0;
+                    penguin.velocity = 0;
+                }
+                
+                if (penguin.y + penguin.height >= canvas.height - 40) {
+                    penguin.y = canvas.height - 40 - penguin.height;
+                    if (!gameOver) {
+                        endGame();
+                    }
+                }
+                
+                // Cập nhật vị trí ống nước
+                for (let i = 0; i < pipes.length; i++) {
+                    let pipe = pipes[i];
+                    pipe.x -= speed;
+                    
+                    // Kiểm tra va chạm
+                    if (
+                        penguin.x < pipe.x + pipe.width &&
+                        penguin.x + penguin.width > pipe.x &&
+                        penguin.y < pipe.y + pipe.height &&
+                        penguin.y + penguin.height > pipe.y
+                    ) {
+                        endGame();
+                    }
+                    
+                    // Kiểm tra qua ống và tính điểm
+                    if (pipe.x + pipe.width < penguin.x && !pipe.passed && i % 2 === 0) {
+                        pipe.passed = true;
+                        score++;
+                        scoreDisplay.textContent = score;
+                    }
+                    
+                    // Loại bỏ ống đã ra khỏi màn hình
+                    if (pipe.x + pipe.width < 0) {
+                        pipes.splice(i, 1);
+                        i--;
+                    }
+                }
+            }
+            
+            // Vẽ mọi thứ lên canvas
+            function draw() {
+                // Vẽ nền
+                drawBackground();
+                
+                // Vẽ ống nước
+                drawPipes();
+                
+                // Vẽ chim cánh cụt
+                drawPenguin();
+            }
+            
+            // Lặp game
+            function gameLoop() {
+                update();
+                draw();
+                animationId = requestAnimationFrame(gameLoop);
+            }
+            
+            // Bắt đầu game
+            function startGame() {
+                gameStarted = true;
+                gameOver = false;
+                score = 0;
+                scoreDisplay.textContent = score;
+                penguin.y = canvas.height / 2 - penguinSize / 2;
+                penguin.velocity = 0;
+                penguin.rotation = 0;
+                penguin.frame = 0;
+                pipes = [];
+                frames = 0;
+                startScreen.style.display = 'none';
+                gameOverScreen.style.display = 'none';
+                
+                // Phát nhạc nền nếu chưa phát
+                if (!musicPlaying) {
+                    createBackgroundMusic();
+                }
+                
+                // Bắt đầu vòng lặp game
+                if (animationId) {
+                    cancelAnimationFrame(animationId);
+                }
+                gameLoop();
+            }
+            
+            // Kết thúc game
+            function endGame() {
+                gameOver = true;
+                finalScore.textContent = score;
+                
+                // Cập nhật điểm cao
+                if (score > highScore) {
+                    highScore = score;
+                    localStorage.setItem('flappyPenguinHighScore', highScore);
+                    highScoreElement.textContent = highScore;
+                    highScoreEndElement.textContent = highScore;
+                }
+                
+                // Hiển thị thông báo ngẫu nhiên
+                const randomMessage = failMessages[Math.floor(Math.random() * failMessages.length)];
+                failMessage.textContent = randomMessage;
+                
+                gameOverScreen.style.display = 'flex';
+                
+                // Dừng nhạc nền
+                stopBackgroundMusic();
+                
+                // Dừng vòng lặp game
+                cancelAnimationFrame(animationId);
+            }
+            
+            // Tạo hiệu ứng tuyết rơi
+            function createSnowflakes() {
+                const snowContainer = document.createElement('div');
+                snowContainer.style.position = 'absolute';
+                snowContainer.style.top = '0';
+                snowContainer.style.left = '0';
+                snowContainer.style.width = '100%';
+                snowContainer.style.height = '100%';
+                snowContainer.style.pointerEvents = 'none';
+                snowContainer.style.overflow = 'hidden';
+                snowContainer.style.zIndex = '1';
+                document.getElementById('game-container').appendChild(snowContainer);
+                
+                for (let i = 0; i < 30; i++) {
+                    const snowflake = document.createElement('div');
+                    snowflake.classList.add('snowflake');
+                    snowflake.innerHTML = '❄';
+                    
+                    const size = Math.random() * 15 + 10;
+                    snowflake.style.fontSize = size + 'px';
+                    
+                    snowflake.style.left = Math.random() * 100 + '%';
+                    snowflake.style.opacity = Math.random() * 0.5 + 0.3;
+                    
+                    const animationDuration = Math.random() * 10 + 5;
+                    snowflake.style.animation = `fall ${animationDuration}s linear infinite`;
+                    
+                    snowContainer.appendChild(snowflake);
+                }
+                
+                // Thêm animation rơi
+                const style = document.createElement('style');
+                style.textContent = `
+                    @keyframes fall {
+                        from { transform: translateY(-100px) rotate(0deg); }
+                        to { transform: translateY(650px) rotate(360deg); }
+                    }
+                `;
+                document.head.appendChild(style);
+            }
+            
+            // Sự kiện nhấn phím
+            document.addEventListener('keydown', function(e) {
+                if (e.code === 'Space') {
+                    if (!gameStarted) {
+                        startGame();
+                    } else if (!gameOver) {
+                        penguin.velocity = penguin.jump;
+                    }
+                }
+            });
+            
+            // Sự kiện click chuột
+            canvas.addEventListener('click', function() {
+                if (!gameStarted) {
+                    startGame();
+                } else if (!gameOver) {
+                    penguin.velocity = penguin.jump;
+                }
+            });
+            
+            // Nút bắt đầu
+            startButton.addEventListener('click', startGame);
+            
+            // Nút chơi lại
+            restartButton.addEventListener('click', startGame);
+            
+            // Nút điều khiển âm nhạc
+            musicControl.addEventListener('click', toggleMusic);
+            
+            // Khởi tạo game
+            createSnowflakes();
+            
+            // Thêm sự kiện để kích hoạt âm thanh sau khi người dùng tương tác
+            document.body.addEventListener('click', function initAudio() {
+                // Dừng lắng nghe sự kiện sau khi đã kích hoạt
+                document.body.removeEventListener('click', initAudio);
+                
+                // Tạo âm thanh nền
+                createBackgroundMusic();
+            });
+        });
+    </script>
+</body>
+</html>
